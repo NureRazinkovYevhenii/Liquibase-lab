@@ -10,6 +10,16 @@
     <!--  All CREATE TABLE changesets go here           -->
     <!-- ============================================= -->
     <include file="init/tables-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/users-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/items-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/skins-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/listings-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/favorites-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/cart_items-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/orders-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/transactions-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/notifications-init.xml" relativeToChangelogFile="true"/>
+    <include file="init/buy_orders-init.xml" relativeToChangelogFile="true"/>
 
 
     <!-- ============================================= -->

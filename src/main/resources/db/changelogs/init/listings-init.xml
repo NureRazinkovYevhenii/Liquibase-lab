@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="005-create-listings-table" author="razinkov">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="listings"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="listings">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="skin_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="DECIMAL(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)" defaultValue="active">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="DATETIME" defaultValueComputed="GETDATE()"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="listings" baseColumnNames="skin_id"
+                                 constraintName="fk_listings_skins"
+                                 referencedTableName="skins" referencedColumnNames="id"/>
+
+        <createIndex tableName="listings" indexName="idx_listings_status">
+            <column name="status"/>
+        </createIndex>
+        <createIndex tableName="listings" indexName="idx_listings_skin_id">
+            <column name="skin_id"/>
+        </createIndex>
+
+        <sql>
+            INSERT INTO dbo.tables (db_, name, type, author, version, service, description, column_count, created_at, last_update_at)
+            VALUES ('liquibase_lab', 'listings', 'DATA_TABLE', 'razinkov', 1, 'market_service',
+                    'Торгові лоти: скіни, які зараз виставлені на продаж',
+                    (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('listings')),
+                    SYSUTCDATETIME(), NULL);
+        </sql>
+
+        <rollback>
+            <sql>DELETE FROM dbo.tables WHERE name = 'listings';</sql>
+            <dropForeignKeyConstraint baseTableName="listings" constraintName="fk_listings_skins"/>
+            <dropIndex tableName="listings" indexName="idx_listings_status"/>
+            <dropIndex tableName="listings" indexName="idx_listings_skin_id"/>
+            <dropTable tableName="listings"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

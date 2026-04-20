@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="012-insert-users-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="users"/>
+        </preConditions>
+
+        <insert tableName="users">
+            <column name="steam_id" value="76561198000000001"/>
+            <column name="email" value="alex_kharkiv@email.com"/>
+            <column name="username" value="AlexKharkiv"/>
+            <column name="trade_url" value="https://steamcommunity.com/tradeoffer/new/?partner=11111111&amp;token=ABCDEFGH"/>
+            <column name="balance" valueNumeric="500.00"/>
+            <column name="role" value="admin"/>
+        </insert>
+
+        <insert tableName="users">
+            <column name="steam_id" value="76561198000000002"/>
+            <column name="email" value="cs2_trader_99@email.com"/>
+            <column name="username" value="TradeBot_Ivan"/>
+            <column name="trade_url" value="https://steamcommunity.com/tradeoffer/new/?partner=22222222&amp;token=ZYXWVUTS"/>
+            <column name="balance" valueNumeric="15.50"/>
+            <column name="role" value="user"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="users">
+                <where>email IN ('alex_kharkiv@email.com', 'cs2_trader_99@email.com')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

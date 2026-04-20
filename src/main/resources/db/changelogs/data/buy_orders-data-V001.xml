@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="020-insert-buy-orders-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="buy_orders"/>
+        </preConditions>
+
+        <insert tableName="buy_orders">
+            <column name="user_id" valueNumeric="2"/>
+            <column name="item_id" valueNumeric="1"/>
+            <column name="target_price" valueNumeric="10.00"/>
+            <column name="quantity" valueNumeric="2"/>
+            <column name="status" value="active"/>
+        </insert>
+
+        <insert tableName="buy_orders">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="item_id" valueNumeric="3"/>
+            <column name="target_price" valueNumeric="7.50"/>
+            <column name="quantity" valueNumeric="1"/>
+            <column name="status" value="active"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="buy_orders">
+                <where>user_id IN (1, 2)</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

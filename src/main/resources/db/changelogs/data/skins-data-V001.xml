@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="014-insert-skins-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="skins"/>
+        </preConditions>
+
+        <insert tableName="skins">
+            <column name="item_id" valueNumeric="1"/>
+            <column name="user_id" valueNumeric="1"/>
+            <column name="asset_id" value="28475930211"/>
+            <column name="float_value" valueNumeric="0.1542"/>
+            <column name="pattern" valueNumeric="420"/>
+        </insert>
+
+        <insert tableName="skins">
+            <column name="item_id" valueNumeric="2"/>
+            <column name="user_id" valueNumeric="1"/>
+            <column name="asset_id" value="99482716322"/>
+            <column name="float_value" valueNumeric="0.2105"/>
+            <column name="pattern" valueNumeric="123"/>
+        </insert>
+
+        <insert tableName="skins">
+            <column name="item_id" valueNumeric="3"/>
+            <column name="user_id" valueNumeric="2"/>
+            <column name="asset_id" value="55667788990"/>
+            <column name="float_value" valueNumeric="0.0812"/>
+            <column name="pattern" valueNumeric="1"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="skins">
+                <where>asset_id IN ('28475930211', '99482716322', '55667788990')</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

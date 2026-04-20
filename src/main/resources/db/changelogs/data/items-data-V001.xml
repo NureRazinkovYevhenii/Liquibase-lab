@@ -1,0 +1,41 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="013-insert-items-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="items"/>
+        </preConditions>
+
+        <insert tableName="items">
+            <column name="market_hash_name" value="AK-47 | Redline (Field-Tested)"/>
+            <column name="weapon_type" value="Rifle"/>
+            <column name="rarity" value="Classified"/>
+        </insert>
+
+        <insert tableName="items">
+            <column name="market_hash_name" value="AWP | Asiimov (Field-Tested)"/>
+            <column name="weapon_type" value="Sniper Rifle"/>
+            <column name="rarity" value="Covert"/>
+        </insert>
+
+        <insert tableName="items">
+            <column name="market_hash_name" value="Glock-18 | Water Elemental (Minimal Wear)"/>
+            <column name="weapon_type" value="Pistol"/>
+            <column name="rarity" value="Classified"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="items">
+                <where>market_hash_name IN (
+                    'AK-47 | Redline (Field-Tested)',
+                    'AWP | Asiimov (Field-Tested)',
+                    'Glock-18 | Water Elemental (Minimal Wear)'
+                    )</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

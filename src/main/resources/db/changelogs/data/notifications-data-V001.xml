@@ -1,0 +1,31 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="021-insert-notifications-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="notifications"/>
+        </preConditions>
+
+        <insert tableName="notifications">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="message" value="Ви успішно придбали Glock-18 | Water Elemental (Minimal Wear) за $8.50! Трейд відправлено."/>
+            <column name="is_read" valueBoolean="false"/>
+        </insert>
+
+        <insert tableName="notifications">
+            <column name="user_id" valueNumeric="2"/>
+            <column name="message" value="Ваш лот Glock-18 успішно продано! $8.50 зараховано на баланс."/>
+            <column name="is_read" valueBoolean="true"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="notifications">
+                <where>user_id IN (1, 2)</where>
+            </delete>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

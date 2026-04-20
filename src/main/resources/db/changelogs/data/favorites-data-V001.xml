@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="016-insert-favorites-data" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="favorites"/>
+        </preConditions>
+
+        <insert tableName="favorites">
+            <column name="user_id" valueNumeric="1"/>
+            <column name="listing_id" valueNumeric="2"/>
+        </insert>
+
+        <rollback>
+            <delete tableName="favorites">
+                <where>user_id = 1 AND listing_id = 2</where>
+            </delete>
+        </rollback>
+    </changeSet>
+</databaseChangeLog>

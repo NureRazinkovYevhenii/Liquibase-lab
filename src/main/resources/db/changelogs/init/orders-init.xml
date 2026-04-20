@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="008-create-orders-table" author="razinkov">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="orders"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="orders">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="listing_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="steam_trade_offer_id" type="VARCHAR(50)"/>
+            <column name="trade_status" type="VARCHAR(30)" defaultValue="pending">
+                <constraints nullable="false"/>
+            </column>
+            <column name="purchased_at" type="DATETIME" defaultValueComputed="GETDATE()"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="orders" baseColumnNames="listing_id"
+                                 constraintName="fk_orders_listings"
+                                 referencedTableName="listings" referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="orders" baseColumnNames="user_id"
+                                 constraintName="fk_orders_users"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+
+        <createIndex tableName="orders" indexName="idx_orders_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="orders" indexName="idx_orders_trade_status">
+            <column name="trade_status"/>
+        </createIndex>
+
+        <sql>
+            INSERT INTO dbo.tables (db_, name, type, author, version, service, description, column_count, created_at, last_update_at)
+            VALUES ('liquibase_lab', 'orders', 'DATA_TABLE', 'razinkov', 1, 'order_service',
+                    'Історія замовлень та відстеження P2P трейдів Steam',
+                    (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('orders')),
+                    SYSUTCDATETIME(), NULL);
+        </sql>
+
+        <rollback>
+            <sql>DELETE FROM dbo.tables WHERE name = 'orders';</sql>
+            <dropForeignKeyConstraint baseTableName="orders" constraintName="fk_orders_users"/>
+            <dropForeignKeyConstraint baseTableName="orders" constraintName="fk_orders_listings"/>
+            <dropIndex tableName="orders" indexName="idx_orders_trade_status"/>
+            <dropIndex tableName="orders" indexName="idx_orders_user_id"/>
+            <dropTable tableName="orders"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="004-create-skins-table" author="razinkov">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="skins"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="skins">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="item_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="asset_id" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="float_value" type="FLOAT"/>
+            <column name="pattern" type="INT"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="skins" baseColumnNames="item_id"
+                                 constraintName="fk_skins_items"
+                                 referencedTableName="items" referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="skins" baseColumnNames="user_id"
+                                 constraintName="fk_skins_users"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+
+        <createIndex tableName="skins" indexName="idx_skins_user_id">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex tableName="skins" indexName="idx_skins_item_id">
+            <column name="item_id"/>
+        </createIndex>
+
+        <sql>
+            INSERT INTO dbo.tables (db_, name, type, author, version, service, description, column_count, created_at, last_update_at)
+            VALUES ('liquibase_lab', 'skins', 'DATA_TABLE', 'razinkov', 1, 'skin_service',
+                    'Таблиця конкретних екземплярів скінів в інвентарях користувачів',
+                    (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('skins')),
+                    SYSUTCDATETIME(), NULL);
+        </sql>
+
+        <rollback>
+            <sql>DELETE FROM dbo.tables WHERE name = 'skins';</sql>
+            <dropForeignKeyConstraint baseTableName="skins" constraintName="fk_skins_users"/>
+            <dropForeignKeyConstraint baseTableName="skins" constraintName="fk_skins_items"/>
+            <dropIndex tableName="skins" indexName="idx_skins_user_id"/>
+            <dropIndex tableName="skins" indexName="idx_skins_item_id"/>
+            <dropTable tableName="skins"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

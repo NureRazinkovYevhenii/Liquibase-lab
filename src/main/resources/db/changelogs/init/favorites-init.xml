@@ -1,0 +1,56 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="006-create-favorites-table" author="razinkov">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="favorites"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="favorites">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="listing_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="added_at" type="DATETIME" defaultValueComputed="GETDATE()"/>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableName="favorites" baseColumnNames="user_id"
+                                 constraintName="fk_favorites_users"
+                                 referencedTableName="users" referencedColumnNames="id"/>
+
+        <addForeignKeyConstraint baseTableName="favorites" baseColumnNames="listing_id"
+                                 constraintName="fk_favorites_listings"
+                                 referencedTableName="listings" referencedColumnNames="id"/>
+
+        <createIndex tableName="favorites" indexName="idx_favorites_user_id">
+            <column name="user_id"/>
+        </createIndex>
+
+        <sql>
+            INSERT INTO dbo.tables (db_, name, type, author, version, service, description, column_count, created_at, last_update_at)
+            VALUES ('liquibase_lab', 'favorites', 'DATA_TABLE', 'razinkov', 1, 'market_service',
+                    'Список бажаного (обрані лоти користувача)',
+                    (SELECT COUNT(*) FROM sys.columns WHERE object_id = OBJECT_ID('favorites')),
+                    SYSUTCDATETIME(), NULL);
+        </sql>
+
+        <rollback>
+            <sql>DELETE FROM dbo.tables WHERE name = 'favorites';</sql>
+            <dropForeignKeyConstraint baseTableName="favorites" constraintName="fk_favorites_users"/>
+            <dropForeignKeyConstraint baseTableName="favorites" constraintName="fk_favorites_listings"/>
+            <dropIndex tableName="favorites" indexName="idx_favorites_user_id"/>
+            <dropTable tableName="favorites"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

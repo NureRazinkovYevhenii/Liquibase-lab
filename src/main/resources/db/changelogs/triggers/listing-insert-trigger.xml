@@ -1,0 +1,44 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="026-listring-insert-trigger" author="razinkov">
+        <preConditions>
+            <tableExists tableName="listings"/>
+        </preConditions>
+
+        <sql splitStatements="false">
+            CREATE OR ALTER TRIGGER trg_Listings_Insert
+            ON listings
+            AFTER INSERT
+            AS
+            BEGIN
+                SET NOCOUNT ON;
+            UPDATE l
+            SET
+                l.item_id = i.id,
+                l.market_hash_name = i.market_hash_name,
+                l.rarity = i.rarity,
+                l.float_value = s.float_value,
+                l.pattern = s.pattern,
+                l.seller_username = u.username
+                FROM listings l
+                JOIN inserted ins ON l.id = ins.id
+                JOIN skins s ON ins.skin_id = s.id
+                JOIN items i ON s.item_id = i.id
+                JOIN users u ON s.user_id = u.id;
+            END;
+        </sql>
+
+
+
+        <rollback>
+            <sql>
+                DROP TRIGGER trg_Listings_Insert;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

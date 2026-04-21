@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="027-user-username-update-trigger" author="razinkov">
+        <preConditions>
+            <tableExists tableName="listings"/>
+        </preConditions>
+
+        <sql splitStatements="false">
+            CREATE OR ALTER TRIGGER trg_Users_UpdateUsername
+            ON users
+            AFTER UPDATE
+                                                  AS
+            BEGIN
+                SET NOCOUNT ON;
+                IF UPDATE(username)
+            BEGIN
+            UPDATE l
+            SET l.seller_username = ins.username
+                FROM listings l
+                    JOIN skins s ON l.skin_id = s.id
+                JOIN inserted ins ON s.user_id = ins.id
+            WHERE l.status = 'active';
+            END
+            END;
+        </sql>
+
+        <rollback>
+            <sql>
+                DROP TRIGGER trg_Users_UpdateUsername;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

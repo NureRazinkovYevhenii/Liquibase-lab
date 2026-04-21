@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="028-item-update-trigger" author="razinkov">
+        <preConditions>
+            <tableExists tableName="listings"/>
+        </preConditions>
+
+        <sql splitStatements="false">
+            CREATE OR ALTER TRIGGER trg_Items_UpdateDetails
+            ON items
+            AFTER UPDATE
+                                                  AS
+            BEGIN
+                SET NOCOUNT ON;
+                IF UPDATE(market_hash_name) OR UPDATE(rarity)
+            BEGIN
+            UPDATE l
+            SET
+                l.market_hash_name = ins.market_hash_name,
+                l.rarity = ins.rarity
+                FROM listings l
+                    JOIN inserted ins ON l.item_id = ins.id;
+            END
+            END;
+        </sql>
+
+        <rollback>
+            <sql>
+                DROP TRIGGER trg_Items_UpdateDetails;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

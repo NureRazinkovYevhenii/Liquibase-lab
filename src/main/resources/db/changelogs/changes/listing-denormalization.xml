@@ -1,0 +1,59 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="024-add-denormalized-columns" author="razinkov">
+        <addColumn tableName="listings">
+            <column name="item_id" type="INT"/>
+            <column name="market_hash_name" type="VARCHAR(255)"/>
+            <column name="rarity" type="VARCHAR(50)"/>
+            <column name="float_value" type="FLOAT"/>
+            <column name="pattern" type="INT"/>
+            <column name="seller_username" type="VARCHAR(100)"/>
+        </addColumn>
+
+        <rollback>
+            <dropColumn tableName="listings">
+                <column name="item_id"/>
+                <column name="market_hash_name"/>
+                <column name="rarity"/>
+                <column name="float_value"/>
+                <column name="pattern"/>
+                <column name="seller_username"/>
+            </dropColumn>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="025-populate-existing-data" author="razinkov">
+        <sql>
+            UPDATE l
+            SET
+                l.item_id = i.id,
+                l.market_hash_name = i.market_hash_name,
+                l.rarity = i.rarity,
+                l.float_value = s.float_value,
+                l.pattern = s.pattern,
+                l.seller_username = u.username
+                FROM listings l
+            JOIN skins s ON l.skin_id = s.id
+                JOIN items i ON s.item_id = i.id
+                JOIN users u ON s.user_id = u.id;
+        </sql>
+
+        <rollback>
+            <sql>
+                UPDATE listings
+                SET
+                item_id = NULL,
+                market_hash_name = NULL,
+                rarity = NULL,
+                float_value = NULL,
+                pattern = NULL,
+                seller_username = NULL;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

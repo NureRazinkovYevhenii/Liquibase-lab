@@ -33,7 +33,6 @@
                 DBCC CHECKIDENT ('items', RESEED, 0);
                 DBCC CHECKIDENT ('users', RESEED, 0);
 
-                -- 1. USERS (10,000)
                 DECLARE @i INT = 1;
             BEGIN TRAN;
                 WHILE @i <= 10000
@@ -51,7 +50,6 @@
             END
             COMMIT TRAN;
 
-            -- 2. ITEMS (2,000)
             DECLARE @weapons TABLE (id INT IDENTITY(1,1), name VARCHAR(50), type VARCHAR(20));
             INSERT INTO @weapons (name, type) VALUES
                                                   ('AWP', 'Sniper Rifle'), ('AK-47', 'Rifle'), ('M4A4', 'Rifle'), ('M4A1-S', 'Rifle'),
@@ -79,7 +77,6 @@
             DECLARE @MinItemID INT = (SELECT MIN(id) FROM items);
                 DECLARE @MinUserID INT = (SELECT MIN(id) FROM users);
 
-                -- 3. SKINS (100,000)
                 DECLARE @k INT = 1;
             BEGIN TRAN;
                 WHILE @k <= 100000
@@ -98,7 +95,6 @@
 
             DECLARE @MinSkinID INT = (SELECT MIN(id) FROM skins);
 
-                -- 4. LISTINGS (75,000)
                 DECLARE @l INT = 1;
             BEGIN TRAN;
                 WHILE @l <= 75000
@@ -116,7 +112,6 @@
 
             DECLARE @MinListingID INT = (SELECT MIN(id) FROM listings);
 
-                -- 5. FAVORITES (50,000)
                 DECLARE @f INT = 1;
             BEGIN TRAN;
                 WHILE @f <= 50000
@@ -131,7 +126,6 @@
             END
             COMMIT TRAN;
 
-            -- 6. CART ITEMS (20,000)
             DECLARE @c INT = 1;
             BEGIN TRAN;
                 WHILE @c <= 20000
@@ -146,7 +140,6 @@
             END
             COMMIT TRAN;
 
-            -- 7. BUY ORDERS (30,000)
             DECLARE @b INT = 1;
             BEGIN TRAN;
                 WHILE @b <= 30000

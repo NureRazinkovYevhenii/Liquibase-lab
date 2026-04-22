@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="030-drop-migrated-tables-for-nosql" author="razinkov">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="favorites"/>
+        </preConditions>
+        <sql splitStatements="false">
+            DECLARE @ConstraintName nvarchar(200);
+
+            SELECT @ConstraintName = name
+            FROM sys.foreign_keys
+            WHERE parent_object_id = object_id('orders')
+              AND referenced_object_id = object_id('listings');
+
+            IF @ConstraintName IS NOT NULL
+            BEGIN
+            EXEC('ALTER TABLE orders DROP CONSTRAINT ' + @ConstraintName);
+            END
+
+            DROP TABLE favorites;
+            DROP TABLE cart_items;
+            DROP TABLE buy_orders;
+
+            DROP TABLE listings;
+            DROP TABLE skins;
+            DROP TABLE items;
+        </sql>
+        <rollback>
+            <sql>
+                PRINT 'Rollback для DROP TABLE вимагає повного перестворення схеми.';
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

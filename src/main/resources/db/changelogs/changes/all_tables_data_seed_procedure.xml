@@ -1,0 +1,194 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="028-all_tables-data-seed-procedure" author="razinkov">
+        <preConditions onFail="HALT">
+            <tableExists tableName="users"/>
+            <tableExists tableName="skins"/>
+            <tableExists tableName="items"/>
+            <tableExists tableName="listings"/>
+        </preConditions>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR ALTER PROCEDURE GenerateTestData AS
+            BEGIN
+                SET NOCOUNT ON;
+
+            DELETE FROM notifications;
+            DELETE FROM buy_orders;
+            DELETE FROM favorites;
+            DELETE FROM cart_items;
+            DELETE FROM transactions;
+            DELETE FROM orders;
+            DELETE FROM listings;
+            DELETE FROM skins;
+            DELETE FROM items;
+            DELETE FROM users;
+
+            DBCC CHECKIDENT ('listings', RESEED, 0);
+                DBCC CHECKIDENT ('skins', RESEED, 0);
+                DBCC CHECKIDENT ('items', RESEED, 0);
+                DBCC CHECKIDENT ('users', RESEED, 0);
+
+                -- 1. USERS (10,000)
+                DECLARE @i INT = 1;
+            BEGIN TRAN;
+                WHILE @i <= 10000
+            BEGIN
+            INSERT INTO users (steam_id, email, username, trade_url, balance, role)
+            VALUES (
+                       CAST(76561197960265728 + @i AS VARCHAR(50)),
+                       'user' + CAST(@i AS VARCHAR) + '@gmail.com',
+                       'Player_' + CAST(@i AS VARCHAR),
+                       'https://steamcommunity.com/tradeoffer/new/?partner=' + CAST(@i AS VARCHAR),
+                       ROUND(RAND() * 10000, 2),
+                       'user'
+                   );
+            SET @i = @i + 1;
+            END
+            COMMIT TRAN;
+
+            -- 2. ITEMS (2,000)
+            DECLARE @weapons TABLE (id INT IDENTITY(1,1), name VARCHAR(50), type VARCHAR(20));
+            INSERT INTO @weapons (name, type) VALUES
+                                                  ('AWP', 'Sniper Rifle'), ('AK-47', 'Rifle'), ('M4A4', 'Rifle'), ('M4A1-S', 'Rifle'),
+                                                  ('Glock-18', 'Pistol'), ('USP-S', 'Pistol'), ('Desert Eagle', 'Pistol'),
+                                                  ('Karambit', 'Knife'), ('Butterfly Knife', 'Knife'), ('MAC-10', 'SMG');
+
+            DECLARE @j INT = 1;
+            BEGIN TRAN;
+                WHILE @j <= 2000
+            BEGIN
+                    DECLARE @w_id INT = (@j % 10) + 1;
+                    DECLARE @w_name VARCHAR(50) = (SELECT name FROM @weapons WHERE id = @w_id);
+                    DECLARE @w_type VARCHAR(20) = (SELECT type FROM @weapons WHERE id = @w_id);
+
+            INSERT INTO items (market_hash_name, weapon_type, rarity)
+            VALUES (
+                       @w_name + ' | Skin Variant ' + CAST(@j AS VARCHAR),
+                       @w_type,
+                       CHOOSE((@j % 6) + 1, 'Consumer Grade', 'Mil-Spec', 'Restricted', 'Classified', 'Covert', 'Contraband')
+                   );
+            SET @j = @j + 1;
+            END
+            COMMIT TRAN;
+
+            DECLARE @MinItemID INT = (SELECT MIN(id) FROM items);
+                DECLARE @MinUserID INT = (SELECT MIN(id) FROM users);
+
+                -- 3. SKINS (100,000)
+                DECLARE @k INT = 1;
+            BEGIN TRAN;
+                WHILE @k <= 100000
+            BEGIN
+            INSERT INTO skins (item_id, user_id, asset_id, float_value, pattern)
+            VALUES (
+                       ABS(CHECKSUM(NEWID())) % 2000 + @MinItemID,
+                       ABS(CHECKSUM(NEWID())) % 10000 + @MinUserID,
+                       CAST(35000000000 AS BIGINT) + @k,
+                       ROUND(RAND(), 4),
+                       ABS(CHECKSUM(NEWID())) % 1000
+                   );
+            SET @k = @k + 1;
+            END
+            COMMIT TRAN;
+
+            DECLARE @MinSkinID INT = (SELECT MIN(id) FROM skins);
+
+                -- 4. LISTINGS (75,000)
+                DECLARE @l INT = 1;
+            BEGIN TRAN;
+                WHILE @l <= 75000
+            BEGIN
+            INSERT INTO listings (skin_id, price, status, created_at)
+            VALUES (
+                       ABS(CHECKSUM(NEWID())) % 100000 + @MinSkinID,
+                       ROUND(RAND() * 3000 + 5, 2),
+                       CHOOSE((@l % 3) + 1, 'active', 'active', 'completed'),
+                       DATEADD(DAY, -(ABS(CHECKSUM(NEWID())) % 30), GETDATE())
+                   );
+            SET @l = @l + 1;
+            END
+            COMMIT TRAN;
+
+            DECLARE @MinListingID INT = (SELECT MIN(id) FROM listings);
+
+                -- 5. FAVORITES (50,000)
+                DECLARE @f INT = 1;
+            BEGIN TRAN;
+                WHILE @f <= 50000
+            BEGIN
+            INSERT INTO favorites (user_id, listing_id, added_at)
+            VALUES (
+                       ABS(CHECKSUM(NEWID())) % 10000 + @MinUserID,
+                       ABS(CHECKSUM(NEWID())) % 75000 + @MinListingID,
+                       DATEADD(DAY, -(ABS(CHECKSUM(NEWID())) % 30), GETDATE())
+                   );
+            SET @f = @f + 1;
+            END
+            COMMIT TRAN;
+
+            -- 6. CART ITEMS (20,000)
+            DECLARE @c INT = 1;
+            BEGIN TRAN;
+                WHILE @c <= 20000
+            BEGIN
+            INSERT INTO cart_items (user_id, listing_id, added_at)
+            VALUES (
+                       ABS(CHECKSUM(NEWID())) % 10000 + @MinUserID,
+                       ABS(CHECKSUM(NEWID())) % 75000 + @MinListingID,
+                       DATEADD(DAY, -(ABS(CHECKSUM(NEWID())) % 30), GETDATE())
+                   );
+            SET @c = @c + 1;
+            END
+            COMMIT TRAN;
+
+            -- 7. BUY ORDERS (30,000)
+            DECLARE @b INT = 1;
+            BEGIN TRAN;
+                WHILE @b <= 30000
+            BEGIN
+            INSERT INTO buy_orders (user_id, item_id, target_price, quantity, status)
+            VALUES (
+                       ABS(CHECKSUM(NEWID())) % 10000 + @MinUserID,
+                       ABS(CHECKSUM(NEWID())) % 2000 + @MinItemID,
+                       ROUND(RAND() * 2000 + 10, 2),
+                       (ABS(CHECKSUM(NEWID())) % 5) + 1,
+                       CHOOSE((@b % 2) + 1, 'active', 'fulfilled')
+                   );
+            SET @b = @b + 1;
+            END
+            COMMIT TRAN;
+
+            END;
+            ]]>
+        </sql>
+        <rollback>
+            <sql>DROP PROCEDURE GenerateTestData;</sql>
+        </rollback>
+    </changeSet>
+
+    <changeSet id="029-execute-data-seed-procedure" author="razinkov">
+        <sql>
+            EXEC GenerateTestData;
+        </sql>
+        <rollback>
+            <sql>
+                DELETE FROM notifications;
+                DELETE FROM buy_orders;
+                DELETE FROM favorites;
+                DELETE FROM cart_items;
+                DELETE FROM transactions;
+                DELETE FROM orders;
+                DELETE FROM listings;
+                DELETE FROM skins;
+                DELETE FROM items;
+                DELETE FROM users;
+            </sql>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>

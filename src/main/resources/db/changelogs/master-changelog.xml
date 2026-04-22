@@ -33,7 +33,7 @@
     <include file="triggers/listing-insert-trigger.xml" relativeToChangelogFile="true"/>
     <include file="triggers/item-update-trigger.xml" relativeToChangelogFile="true"/>
     <include file="changes/all_tables_data_seed_procedure.xml" relativeToChangelogFile="true"/>
-    <!--<include file="changes/drop-migrated-tables-for-nosql.xml" relativeToChangelogFile="true"/> -->
+    <include file="changes/drop-migrated-tables-for-nosql.xml" relativeToChangelogFile="true"/>
 
 
 

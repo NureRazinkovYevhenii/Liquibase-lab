@@ -29,11 +29,6 @@
             DROP TABLE skins;
             DROP TABLE items;
         </sql>
-        <rollback>
-            <sql>
-                PRINT 'Rollback для DROP TABLE вимагає повного перестворення схеми.';
-            </sql>
-        </rollback>
     </changeSet>
 
 </databaseChangeLog>
